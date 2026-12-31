@@ -1,5 +1,5 @@
 {
-  const { SLOTS, COLOURS, isSame, createPuzzle } = Mastermind;
+  const { SLOTS, COLOURS, score, isSame, createPuzzle } = Mastermind;
   const LIVES = 5;
   const FIRST_LIMIT_MS = 120_000;
   const FASTER_MS = 10_000; // taken off the clock for every solved puzzle
@@ -11,8 +11,6 @@
   const $ = (id) => document.getElementById(id);
   let puzzle, answer, target, solved, lives, limit, deadline, ticker, nextTimer;
   // target: the hole that gets the next colour, or -1 when all are full.
-  let revealed; // holes given away from the left, locked for this puzzle
-  let failed; // wrong guesses for this puzzle
   let drag = null;
   let playing = false; // false in the menus and between two puzzles
 
@@ -30,26 +28,26 @@
     scrollTo(0, 0);
   }
 
+  function drawClues() {
+    $('clues').innerHTML = puzzle.clues.map((clue) => `<li class="row">${clueRow(clue)}</li>`).join('');
+    document.documentElement.style.setProperty('--rows', puzzle.clues.length + 1);
+  }
+
   function drawAnswer() {
     [...$('answer').children].forEach((slot, i) => {
       const c = answer[i];
       const empty = c === null;
-      slot.className = (empty ? 'hole' : `peg c${c}`) + (i === target ? ' target' : '') + (i < revealed ? ' locked' : '');
+      slot.className = (empty ? 'hole' : `peg c${c}`) + (i === target ? ' target' : '');
       slot.ariaPressed = i === target;
-      slot.ariaLabel = `Place ${i + 1}: ${empty ? 'empty' : NAMES[c]}${i < revealed ? ', given' : ''}`;
+      slot.ariaLabel = `Place ${i + 1}: ${empty ? 'empty' : NAMES[c]}`;
     });
     $('check').disabled = !playing || answer.includes(null);
   }
 
   function clearAnswer() {
-    answer = puzzle.secret.map((c, i) => (i < revealed ? c : null));
-    target = revealed;
+    answer = Array(SLOTS).fill(null);
+    target = 0;
     drawAnswer();
-  }
-
-  function drawFailed() {
-    $('failed').innerHTML = failed.length === 0 ? '' : '<span>Failed</span>'
-      + failed.map((guess) => `<span class="mini">${guess.map(peg).join('')}</span>`).join('');
   }
 
   function drawLives() {
@@ -108,13 +106,9 @@
 
   function nextPuzzle() {
     puzzle = createPuzzle();
-    document.documentElement.style.setProperty('--rows', puzzle.clues.length + 1);
-    $('clues').innerHTML = puzzle.clues.map((clue) => `<li class="row">${clueRow(clue)}</li>`).join('');
+    drawClues();
     $('answer').classList.remove('right', 'wrong', 'shown');
     playing = true;
-    revealed = 0;
-    failed = [];
-    drawFailed();
     clearAnswer();
     startClock();
   }
@@ -163,7 +157,7 @@
   }
 
   function remove(i) {
-    if (!playing || i < revealed) return;
+    if (!playing || i < 0) return;
     answer[i] = null;
     target = i;
     drawAnswer();
@@ -171,7 +165,7 @@
 
   // First click selects a hole, a second click empties it.
   function select(i) {
-    if (!playing || i < revealed) return;
+    if (!playing) return;
     if (i === target) return remove(i);
     target = i;
     drawAnswer();
@@ -196,9 +190,9 @@
       say('Correct!');
       nextTimer = setTimeout(nextPuzzle, NEXT_MS);
     } else {
-      failed.push(answer);
-      revealed = 1;
-      drawFailed();
+      // A wrong guess joins the board as one more clue.
+      puzzle.clues.push({ guess: answer, ...score(answer, puzzle.secret) });
+      drawClues();
       clearAnswer();
       loseLife('Wrong.');
     }
@@ -208,7 +202,6 @@
   // A press that hardly moves stays a normal click.
   function startDrag(e, colour, from) {
     if (!playing || drag || !e.isPrimary || e.button !== 0 || colour === null) return;
-    if (from !== null && from < revealed) return;
     drag = { colour, from, id: e.pointerId, x: e.clientX, y: e.clientY, ghost: null, over: -1 };
   }
 
@@ -217,7 +210,6 @@
     let best = -1;
     let reach = $('answer').children[0].offsetWidth;
     [...$('answer').children].forEach((slot, i) => {
-      if (i < revealed) return;
       const box = slot.getBoundingClientRect();
       const distance = Math.hypot(x - box.x - box.width / 2, y - box.y - box.height / 2);
       if (distance < reach) [best, reach] = [i, distance];

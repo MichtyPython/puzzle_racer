@@ -11,7 +11,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 - Each puzzle shows earlier guesses with their feedback. Together they leave exactly one possible code: 4 pegs, 6 colours, repeats allowed.
 - A light green pin means right colour, right place. A dark yellow pin means right colour, wrong place.
 - Click a hole to select it, then click a colour, or drag a colour into a hole. Click a selected hole again to empty it. Pins in the holes can be dragged to another hole.
-- You have 5 lives. A wrong guess costs a life. It moves to the list of failed guesses, without feedback, and the first pin of the code is filled in for you.
+- You have 5 lives. A wrong guess costs a life and joins the board with its own green and yellow pins.
 - The clock starts at 2:00 and gets 10 seconds shorter with every solved puzzle, down to 0:40. When it runs out you lose a life, see the answer for 3 seconds, and get a new puzzle.
 - When all lives are gone, the game is over. Your score is the number of puzzles you solved.
 
