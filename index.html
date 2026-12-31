@@ -17,7 +17,7 @@
     <button id="single" class="main">Single player</button>
     <button id="multi" disabled>Multiplayer <small>Coming later</small></button>
   </nav>
-  <p>The guesses on the board leave one possible colour code. A wrong guess or running out of time costs one of your 5 lives.</p>
+  <p>The guesses on the board leave one possible colour code. A wrong guess costs one of your 5 lives, but shows you the first pin. Running out of time costs a life too.</p>
 </main>
 
 <main id="game" class="screen" hidden>
@@ -34,6 +34,7 @@
     <ol id="clues" aria-label="Earlier guesses"></ol>
     <div id="answer" class="row" role="group" aria-label="Your answer"></div>
   </div>
+  <div id="failed" role="group" aria-label="Failed guesses"></div>
   <div id="palette" role="group" aria-label="Colours"></div>
   <button id="check" class="main" disabled>Check</button>
   <div class="foot">

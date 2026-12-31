@@ -11,6 +11,8 @@
   const $ = (id) => document.getElementById(id);
   let puzzle, answer, target, solved, lives, limit, deadline, ticker, nextTimer;
   // target: the hole that gets the next colour, or -1 when all are full.
+  let revealed; // holes given away from the left, locked for this puzzle
+  let failed; // wrong guesses for this puzzle
   let drag = null;
   let playing = false; // false in the menus and between two puzzles
 
@@ -32,17 +34,22 @@
     [...$('answer').children].forEach((slot, i) => {
       const c = answer[i];
       const empty = c === null;
-      slot.className = (empty ? 'hole' : `peg c${c}`) + (i === target ? ' target' : '');
+      slot.className = (empty ? 'hole' : `peg c${c}`) + (i === target ? ' target' : '') + (i < revealed ? ' locked' : '');
       slot.ariaPressed = i === target;
-      slot.ariaLabel = `Place ${i + 1}: ${empty ? 'empty' : NAMES[c]}`;
+      slot.ariaLabel = `Place ${i + 1}: ${empty ? 'empty' : NAMES[c]}${i < revealed ? ', given' : ''}`;
     });
     $('check').disabled = !playing || answer.includes(null);
   }
 
   function clearAnswer() {
-    answer = Array(SLOTS).fill(null);
-    target = 0;
+    answer = puzzle.secret.map((c, i) => (i < revealed ? c : null));
+    target = revealed;
     drawAnswer();
+  }
+
+  function drawFailed() {
+    $('failed').innerHTML = failed.length === 0 ? '' : '<span>Failed</span>'
+      + failed.map((guess) => `<span class="mini">${guess.map(peg).join('')}</span>`).join('');
   }
 
   function drawLives() {
@@ -105,6 +112,9 @@
     $('clues').innerHTML = puzzle.clues.map((clue) => `<li class="row">${clueRow(clue)}</li>`).join('');
     $('answer').classList.remove('right', 'wrong', 'shown');
     playing = true;
+    revealed = 0;
+    failed = [];
+    drawFailed();
     clearAnswer();
     startClock();
   }
@@ -153,7 +163,7 @@
   }
 
   function remove(i) {
-    if (!playing || i < 0) return;
+    if (!playing || i < revealed) return;
     answer[i] = null;
     target = i;
     drawAnswer();
@@ -161,7 +171,7 @@
 
   // First click selects a hole, a second click empties it.
   function select(i) {
-    if (!playing) return;
+    if (!playing || i < revealed) return;
     if (i === target) return remove(i);
     target = i;
     drawAnswer();
@@ -186,6 +196,9 @@
       say('Correct!');
       nextTimer = setTimeout(nextPuzzle, NEXT_MS);
     } else {
+      failed.push(answer);
+      revealed = 1;
+      drawFailed();
       clearAnswer();
       loseLife('Wrong.');
     }
@@ -195,6 +208,7 @@
   // A press that hardly moves stays a normal click.
   function startDrag(e, colour, from) {
     if (!playing || drag || !e.isPrimary || e.button !== 0 || colour === null) return;
+    if (from !== null && from < revealed) return;
     drag = { colour, from, id: e.pointerId, x: e.clientX, y: e.clientY, ghost: null, over: -1 };
   }
 
@@ -203,6 +217,7 @@
     let best = -1;
     let reach = $('answer').children[0].offsetWidth;
     [...$('answer').children].forEach((slot, i) => {
+      if (i < revealed) return;
       const box = slot.getBoundingClientRect();
       const distance = Math.hypot(x - box.x - box.width / 2, y - box.y - box.height / 2);
       if (distance < reach) [best, reach] = [i, distance];

@@ -9,7 +9,7 @@
   /* Set by game.js: rows of holes on the board, guesses plus the answer. */
   --rows: 6;
   /* Height of everything on the game screen except those rows. */
-  --fixed: 21.4rem;
+  --fixed: 23rem;
   /* As large as the height allows. */
   --peg: clamp(1.7rem, (100dvh - var(--fixed)) / var(--rows) - .5rem, 3.2rem);
 }
@@ -106,7 +106,10 @@ header b { font-size: 1.625rem; font-weight: 900; font-variant-numeric: tabular-
 .hurry .clock { color: var(--ink); background: #ffca2b; border-radius: .625rem; padding: 0 .625rem; }
 .hurry #bar { background: #ffca2b; }
 
-#palette { display: grid; grid-template-columns: repeat(6, minmax(0, 3.25rem)); justify-content: space-between; padding: 0 .25rem; margin: 1.5rem 0 .5rem; }
+#palette { display: grid; grid-template-columns: repeat(6, minmax(0, 3.25rem)); justify-content: space-between; padding: 0 .25rem; margin: 0 0 .5rem; }
+#failed { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; min-height: 2.6rem; padding-top: .5rem; font-size: .875rem; }
+.mini { display: flex; gap: .1rem; padding: .25rem; border-radius: .7rem; background: var(--board); }
+.mini .peg { width: .85rem; box-shadow: none; }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 1rem; font-size: .875rem; }
 .legend { align-self: center; padding: .375rem .875rem; border-radius: .75rem; background: var(--board); }
 .legend span { display: inline-flex; align-items: center; gap: .438rem; }
@@ -120,6 +123,7 @@ header b { font-size: 1.625rem; font-weight: 900; font-variant-numeric: tabular-
 #answer button { position: relative; }
 #answer button::after { content: ""; position: absolute; inset: -.375rem; border-radius: 50%; } /* larger touch area */
 #answer .target { outline: 3px solid var(--cream); outline-offset: 2px; }
+#answer .locked { cursor: default; outline: 2px solid #86efac; outline-offset: 2px; }
 #answer .over { outline: 3px solid #86efac; outline-offset: .25rem; }
 .ghost { position: fixed; z-index: 1; width: 3.25rem; translate: -50% -50%; scale: 1.1; pointer-events: none; }
 
@@ -148,9 +152,14 @@ header b { font-size: 1.625rem; font-weight: 900; font-variant-numeric: tabular-
   }
   #game { column-gap: 2.5rem; }
   #game header, #game .meters { grid-column: 1 / -1; }
-  #game .board { grid-row: 3 / 6; }
+  #game .board { grid-row: 3 / 7; }
+  #palette { grid-row: 3; }
+  #check { grid-row: 4; }
+  .foot { grid-row: 5; }
+  #failed { grid-row: 6; align-self: start; padding: 0; min-height: 2.6rem; }
   #palette { grid-template-columns: repeat(3, 4rem); align-self: end; row-gap: 1rem; margin: 0 0 .5rem; }
   .foot { align-self: start; }
+  .mini .peg { width: 1.1rem; }
   #menu .board { grid-row: 1 / 4; }
   #menu h1, #menu nav, #menu p { grid-column: 2; }
   #over h1, #over .score { grid-column: 1; }
