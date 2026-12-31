@@ -1,12 +1,15 @@
 {
   const { SLOTS, COLOURS, score, isSame, createPuzzle } = Mastermind;
   const LIVES = 5;
+  const WRONG_COST = 0.5; // lives
+  const TIMEOUT_COST = 1;
   const FIRST_LIMIT_MS = 120_000;
   const FASTER_MS = 10_000; // taken off the clock for every solved puzzle
   const SHORTEST_LIMIT_MS = 40_000;
   const EASY_PUZZLES = 3; // the first puzzles of a game have a guess with all 4 feedback pins
   const NEXT_MS = 600; // how long a correct answer stays visible
   const REVEAL_MS = 3000; // how long the answer is shown when time runs out
+  const HEART = 'M12 21C5 15 1 11 1 7a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 4-4 8-11 14z';
   const NAMES = ['red', 'yellow', 'green', 'blue', 'white', 'purple'];
 
   const $ = (id) => document.getElementById(id);
@@ -51,9 +54,18 @@
     drawAnswer();
   }
 
+  function livesText() {
+    const whole = Math.floor(lives);
+    const count = `${whole || ''}${lives > whole ? '½' : ''}`;
+    return `${count} ${lives > 1 ? 'lives' : 'life'} left`;
+  }
+
   function drawLives() {
-    $('lives').ariaLabel = `${lives} of ${LIVES} lives left`;
-    [...$('lives').children].forEach((heart, i) => heart.classList.toggle('lost', i >= lives));
+    $('lives').ariaLabel = livesText();
+    [...$('lives').children].forEach((heart, i) => {
+      heart.classList.toggle('lost', lives <= i);
+      heart.classList.toggle('half', lives - i === 0.5);
+    });
   }
 
   function replay(element, name) {
@@ -68,11 +80,11 @@
     replay($('status'), 'say');
   }
 
-  function loseLife(why, ms) {
-    lives--;
+  function loseLives(cost, why, ms) {
+    lives = Math.max(0, lives - cost);
     drawLives();
     if (lives === 0) return gameOver();
-    say(`${why} ${lives} ${lives === 1 ? 'life' : 'lives'} left.`, ms);
+    say(`${why} ${livesText()}.`, ms);
     replay($('answer'), 'wrong');
   }
 
@@ -93,10 +105,10 @@
     if (left === 0) timeout();
   }
 
-  // Out of time costs a life. The answer is shown in the holes, then a new puzzle comes.
+  // Out of time. The answer is shown in the holes, then a new puzzle comes.
   function timeout() {
     stop();
-    loseLife('Time’s up.', REVEAL_MS);
+    loseLives(TIMEOUT_COST, 'Time’s up.', REVEAL_MS);
     if (lives === 0) return;
     answer = [...puzzle.secret];
     target = -1;
@@ -196,8 +208,9 @@
       // A wrong guess joins the board as one more clue.
       puzzle.clues.push({ guess: answer, ...score(answer, puzzle.secret) });
       drawClues();
+      $('clues').scrollTop = $('clues').scrollHeight;
       clearAnswer();
-      loseLife('Wrong.');
+      loseLives(WRONG_COST, 'Wrong.');
     }
   }
 
@@ -255,7 +268,7 @@
   }
 
   $('answer').innerHTML = '<button class="hole"></button>'.repeat(SLOTS);
-  $('lives').innerHTML = '<svg viewBox="0 0 24 22"><path d="M12 21C5 15 1 11 1 7a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 4-4 8-11 14z"/></svg>'.repeat(LIVES);
+  $('lives').innerHTML = `<svg viewBox="0 0 24 22">${`<path d="${HEART}"/>`.repeat(2)}</svg>`.repeat(LIVES);
   $('palette').innerHTML = Array.from({ length: COLOURS }, (_, c) =>
     `<button class="peg c${c}" aria-label="${NAMES[c]}"></button>`).join('');
   // A real puzzle, solved by blue yellow blue yellow.
