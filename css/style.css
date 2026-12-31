@@ -61,7 +61,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   background: var(--board);
   box-shadow: inset 0 2px 0 #553a3c, 0 8px 0 #160c0e;
 }
-.row { display: grid; grid-template-columns: repeat(4, var(--peg)) 52px; justify-content: space-evenly; align-items: center; padding: 4px 0; }
+.row { display: grid; grid-template-columns: repeat(4, var(--peg)) 86px; justify-content: space-evenly; align-items: center; padding: 4px 0; }
 #clues { list-style: none; }
 #clues .row + .row { border-top: 1px solid #463033; }
 #answer, #reveal { grid-template-columns: repeat(4, 56px); }
@@ -71,22 +71,19 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .hole { background: var(--hole); box-shadow: inset 0 3px 4px #000, 0 1px 0 #6b4a4d; }
 .peg {
   background: radial-gradient(circle at 34% 28%, #ffffffb0 0 7%, #fff0 26%), var(--c);
-  color: var(--t);
-  font-weight: 700;
-  font-size: 18px;
   box-shadow: inset -3px -5px 0 #0003, 0 3px 0 #0007;
 }
-.c0 { --c: #e8352e; --t: #fff; }
-.c1 { --c: #ffca2b; --t: #2a1a1c; }
-.c2 { --c: #1f9d57; --t: #fff; }
-.c3 { --c: #2374e1; --t: #fff; }
-.c4 { --c: #f7f3ea; --t: #2a1a1c; }
-.c5 { --c: #a347cf; --t: #fff; }
+.c0 { --c: #e8352e; }
+.c1 { --c: #ffca2b; }
+.c2 { --c: #1f9d57; }
+.c3 { --c: #2374e1; }
+.c4 { --c: #f7f3ea; }
+.c5 { --c: #a347cf; }
 
-.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 44px; padding: 5px; border-radius: 9px; background: #c99b6d; justify-self: end; }
-.key { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 1px #0008; }
-.key.exact { background: #111; }
-.key.none { background: #a87c51; box-shadow: none; }
+.keys { display: flex; gap: 5px; padding: 6px 7px; border-radius: 12px; background: #4a3033; justify-self: end; }
+.key { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--hole); }
+.key.exact { background: #86efac; }
+.key.misplaced { background: #c79200; }
 
 header { display: flex; justify-content: space-between; align-items: center; }
 header b { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
@@ -98,6 +95,7 @@ header b { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums
 
 #palette { display: grid; grid-template-columns: repeat(6, minmax(0, 52px)); justify-content: space-between; padding: 8px 4px; }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 16px; font-size: 14px; }
+.legend { align-self: center; padding: 6px 14px; border-radius: 12px; background: var(--board); }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -106,7 +104,7 @@ header b { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums
 @keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
 @media (prefers-reduced-motion: reduce) { #answer.wrong { animation: none; } }
 
-.poster { transform: rotate(-4deg); margin: 8px 12px; --peg: 54px; }
+.poster { transform: rotate(-4deg); margin: 8px 12px; --peg: 46px; }
 .score b { display: block; font-size: 120px; font-weight: 900; line-height: 1; }
 .score { font-size: 20px; }
 
@@ -116,6 +114,5 @@ header b { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums
   #game { gap: 9px; padding-block: 8px; }
   #game .row { padding-block: 2px; }
   #answer { grid-template-columns: repeat(4, 48px); }
-  #game .peg { font-size: 16px; }
   #palette { padding-block: 2px; }
 }

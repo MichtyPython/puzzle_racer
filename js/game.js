@@ -8,11 +8,11 @@
   let puzzle, answer, solved, deadline, ticker, nextTimer;
   let playing = false; // false in the menus and between two puzzles
 
-  const peg = (c) => `<span class="peg c${c}" role="img" aria-label="${NAMES[c]}">${c + 1}</span>`;
+  const peg = (c) => `<span class="peg c${c}" role="img" aria-label="${NAMES[c]}"></span>`;
 
   function clueRow({ guess, exact, misplaced }) {
     const keys = Array.from({ length: SLOTS }, (_, i) =>
-      `<i class="key ${i < exact ? 'exact' : i < exact + misplaced ? '' : 'none'}"></i>`).join('');
+      `<i class="key ${i < exact ? 'exact' : i < exact + misplaced ? 'misplaced' : ''}"></i>`).join('');
     const label = `${exact} in the right place, ${misplaced} in the wrong place`;
     return `${guess.map(peg).join('')}<span class="keys" role="img" aria-label="${label}">${keys}</span>`;
   }
@@ -27,7 +27,6 @@
       const c = answer[i];
       const empty = c === null;
       slot.className = empty ? 'hole' : `peg c${c}`;
-      slot.textContent = empty ? '' : c + 1;
       slot.ariaLabel = `Place ${i + 1}: ${empty ? 'empty' : NAMES[c] + ', press to remove'}`;
     });
     $('check').disabled = !playing || answer.includes(null);
@@ -123,7 +122,7 @@
 
   $('answer').innerHTML = '<button class="hole"></button>'.repeat(SLOTS);
   $('palette').innerHTML = Array.from({ length: COLOURS }, (_, c) =>
-    `<button class="peg c${c}" aria-label="${NAMES[c]}">${c + 1}</button>`).join('');
+    `<button class="peg c${c}" aria-label="${NAMES[c]}"></button>`).join('');
   // A real puzzle, solved by blue yellow blue yellow.
   $('poster').innerHTML = [
     { guess: [2, 5, 0, 0], exact: 0, misplaced: 0 },
