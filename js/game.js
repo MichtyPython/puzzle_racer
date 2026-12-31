@@ -85,13 +85,14 @@
     if (left === 0) timeout();
   }
 
-  // Out of time costs a life. The same puzzle stays, with a full clock.
+  // Out of time costs a life and brings a new puzzle.
   function timeout() {
     loseLife('Out of time.');
-    if (lives > 0) startClock();
+    if (lives > 0) nextPuzzle();
   }
 
   function nextPuzzle() {
+    endDrag();
     puzzle = createPuzzle();
     $('clues').innerHTML = puzzle.clues.map((clue) => `<li class="row">${clueRow(clue)}</li>`).join('');
     $('answer').classList.remove('right', 'wrong');
