@@ -10,15 +10,17 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 - Each puzzle shows earlier guesses with their feedback. Together they leave exactly one possible code: 4 pegs, 6 colours, repeats allowed.
 - A light green pin means right colour, right place. A dark yellow pin means right colour, wrong place.
-- You get one minute per puzzle. A wrong guess is wiped off the board without any hint. A correct one takes you to the next puzzle, with a fresh minute.
-- When the minute runs out, the game is over. Your score is the number of puzzles you solved.
+- Click a hole to select it, then click a colour, or drag a colour into a hole. Click a selected hole again to empty it. Pins in the holes can be dragged to another hole.
+- You have 5 lives. A wrong guess costs a life and is wiped off the board without any hint.
+- The clock starts at 2:00 and gets 10 seconds shorter with every solved puzzle, down to 0:40. When it runs out you lose a life, and the same puzzle continues with a full clock.
+- When all lives are gone, the game is over. Your score is the number of puzzles you solved.
 
-Keyboard: `1` to `6` place a colour (in the order shown, left to right), `Backspace` removes the last one, `Enter` checks.
+Keyboard: `1` to `6` place a colour (in the order shown, left to right), `Backspace` removes one, `Enter` checks.
 
 Multiplayer is on the menu, but not built yet.
 
 ## Code
 
 - `js/mastermind.js`: rules and puzzle generator, no DOM
-- `js/game.js`: screens, input, timer and score
+- `js/game.js`: screens, input, dragging, clock, lives and score
 - `test/`: run with `npm test` (needs Node 22 or newer)
