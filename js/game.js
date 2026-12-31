@@ -1,4 +1,6 @@
-{
+// The puzzle board: input, clock, lives and score. Used alone for single player,
+// and by multiplayer.js for a race.
+const Game = (() => {
   const { SLOTS, COLOURS, score, isSame, createPuzzle } = Mastermind;
   const LIVES = 5;
   const WRONG_COST = 0.5; // lives
@@ -16,6 +18,8 @@
   let puzzle, dealt, answer, target, solved, lives, limit, deadline, ticker, nextTimer;
   // target: the hole that gets the next colour, or -1 when all are full.
   let drag = null;
+  // In a race: { goal, random(n), onProgress(values), onGoal(), onOut(), onQuit() }.
+  let race = null;
   let playing = false; // false in the menus and between two puzzles
 
   const peg = (c) => `<span class="peg c${c}" role="img" aria-label="${NAMES[c]}"></span>`;
@@ -54,18 +58,24 @@
     drawAnswer();
   }
 
-  function livesText() {
+  function livesText(lives) {
     const whole = Math.floor(lives);
     const count = `${whole || ''}${lives > whole ? '½' : ''}`;
     return `${count} ${lives > 1 ? 'lives' : 'life'} left`;
   }
 
+  const hearts = (lives) => Array.from({ length: LIVES }, (_, i) =>
+    `<svg viewBox="0 0 24 22" class="${lives <= i ? 'lost' : lives - i === 0.5 ? 'half' : ''}">${`<path d="${HEART}"/>`.repeat(2)}</svg>`).join('');
+
+  function drawSolved() {
+    $('solved').textContent = race ? `${solved}/${race.goal}` : solved;
+  }
+
+  const report = () => race?.onProgress({ score: solved, lives, dealt });
+
   function drawLives() {
-    $('lives').ariaLabel = livesText();
-    [...$('lives').children].forEach((heart, i) => {
-      heart.classList.toggle('lost', lives <= i);
-      heart.classList.toggle('half', lives - i === 0.5);
-    });
+    $('lives').ariaLabel = livesText(lives);
+    $('lives').innerHTML = hearts(lives);
   }
 
   function replay(element, name) {
@@ -83,8 +93,9 @@
   function loseLives(cost, why, ms) {
     lives = Math.max(0, lives - cost);
     drawLives();
+    report();
     if (lives === 0) return gameOver();
-    say(`${why} ${livesText()}.`, ms);
+    say(`${why} ${livesText(lives)}.`, ms);
     replay($('answer'), 'wrong');
   }
 
@@ -119,7 +130,8 @@
 
   function nextPuzzle() {
     dealt++;
-    puzzle = createPuzzle(dealt <= EASY_PUZZLES ? 4 : 3);
+    puzzle = createPuzzle(dealt <= EASY_PUZZLES ? 4 : 3, race?.random(dealt));
+    report();
     drawClues();
     $('answer').classList.remove('right', 'wrong', 'shown');
     playing = true;
@@ -134,12 +146,14 @@
     endDrag();
   }
 
-  function start() {
+  function start(newRace = null, from = { solved: 0, lives: LIVES, dealt: 0 }) {
     stop();
-    solved = 0;
-    dealt = 0;
-    lives = LIVES;
-    $('solved').textContent = solved;
+    race = newRace;
+    ({ solved, lives, dealt } = from);
+    document.documentElement.classList.toggle('race', race !== null);
+    $('rivals').hidden = race === null;
+    $('quit').textContent = race ? 'Leave' : 'Menu';
+    drawSolved();
     $('status').textContent = '';
     $('status').classList.remove('say');
     drawLives();
@@ -149,6 +163,7 @@
 
   function gameOver() {
     stop();
+    if (race) return race.onOut();
     $('score').textContent = solved;
     $('score-label').textContent = solved === 1 ? 'puzzle solved' : 'puzzles solved';
     $('reveal').innerHTML = puzzle.secret.map(peg).join('');
@@ -199,9 +214,11 @@
     if (isSame(answer, puzzle.secret)) {
       stop();
       solved++;
-      $('solved').textContent = solved;
+      drawSolved();
+      report();
       $('answer').classList.add('right');
       $('check').disabled = true;
+      if (race && solved >= race.goal) return race.onGoal();
       say('Correct!');
       nextTimer = setTimeout(nextPuzzle, NEXT_MS);
     } else {
@@ -268,7 +285,6 @@
   }
 
   $('answer').innerHTML = '<button class="hole"></button>'.repeat(SLOTS);
-  $('lives').innerHTML = `<svg viewBox="0 0 24 22">${`<path d="${HEART}"/>`.repeat(2)}</svg>`.repeat(LIVES);
   $('palette').innerHTML = Array.from({ length: COLOURS }, (_, c) =>
     `<button class="peg c${c}" aria-label="${NAMES[c]}"></button>`).join('');
   // A real puzzle, solved by blue yellow blue yellow.
@@ -290,9 +306,9 @@
   addEventListener('pointerup', drop);
   addEventListener('pointercancel', endDrag);
   $('check').addEventListener('click', check);
-  $('single').addEventListener('click', start);
-  $('again').addEventListener('click', start);
-  $('quit').addEventListener('click', menu);
+  $('single').addEventListener('click', () => start());
+  $('again').addEventListener('click', () => start());
+  $('quit').addEventListener('click', () => (race ? race.onQuit() : menu()));
   $('back').addEventListener('click', menu);
 
   addEventListener('keydown', (e) => {
@@ -304,4 +320,6 @@
     else return;
     e.preventDefault();
   });
-}
+
+  return { start, stop, show, menu, hearts, livesText };
+})();

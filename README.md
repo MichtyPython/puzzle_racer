@@ -1,6 +1,6 @@
 # Puzzle Racer
 
-Race each other in various puzzles. The first puzzle is Mastermind, for one player.
+Race each other in various puzzles. The first puzzle is Mastermind, alone or live against friends.
 
 ## Play
 
@@ -18,10 +18,23 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 Keyboard: `1` to `6` place a colour (in the order shown, left to right), `Backspace` removes one, `Enter` checks.
 
-Multiplayer is on the menu, but not built yet.
+## Multiplayer
+
+- Create a room, choose how many puzzles it takes to win, and share the code or the invite link. Up to 4 players can join.
+- Everyone gets the same puzzles in the same order, and sees the others' score and lives.
+- The first to solve the chosen number of puzzles wins. A player without lives is out; if everyone is out, nobody wins.
+
+Rooms live in a Firebase Realtime Database, with anonymous sign-in so nobody needs an account. To switch multiplayer on:
+
+1. In Firebase, create a Realtime Database (locked mode) and enable Anonymous sign-in.
+2. Paste `database.rules.json` into the database's Rules tab and publish it.
+3. Put the web app's config in `js/firebase-config.js`, including `databaseURL`.
 
 ## Code
 
 - `js/mastermind.js`: rules and puzzle generator, no DOM
 - `js/game.js`: screens, input, dragging, clock, lives and score
+- `js/room.js`: one race room in Firebase, no screens
+- `js/multiplayer.js`: rooms, lobby, race and result screens
+- `vendor/`: the Firebase browser SDK 13.5.1, unchanged apart from removed source map comments
 - `test/`: run with `npm test` (needs Node 22 or newer)

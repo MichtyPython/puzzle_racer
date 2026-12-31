@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Puzzle Racer</title>
-<meta name="claude:search" content="Puzzle Racer is a browser game: a race against the clock through Mastermind deduction puzzles. The player reads earlier guesses with green and yellow feedback pins, works out the only colour code that fits, and drags or clicks colours into place, with five lives and a clock that gets shorter. Glossy coloured pegs on a dark board against a tomato red ground.">
+<meta name="claude:search" content="Puzzle Racer is a browser game: a race against the clock through Mastermind deduction puzzles. The player reads earlier guesses with green and yellow feedback pins, works out the only colour code that fits, and drags or clicks colours into place, with five lives and a clock that gets shorter. Friends can race each other live in a room. Glossy coloured pegs on a dark board against a tomato red ground.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -28,7 +28,8 @@
   </header>
   <div class="meters">
     <div class="track"><div id="bar"></div></div>
-    <div id="lives" role="img"></div>
+    <div id="lives" class="hearts" role="img"></div>
+    <ul id="rivals" aria-label="Opponents" hidden></ul>
   </div>
   <div class="board">
     <ol id="clues" aria-label="Earlier guesses"></ol>
@@ -55,7 +56,43 @@
   </nav>
 </main>
 
+<main id="rooms" class="screen plain" hidden>
+  <h1>Multiplayer</h1>
+  <label class="board">Your name <input id="name" maxlength="12" autocomplete="nickname"></label>
+  <form id="create-form" class="board">
+    <label>Puzzles to win <input id="goal" type="number" min="1" max="50" step="1" value="5" required></label>
+    <button id="create" class="main">Create room</button>
+  </form>
+  <form id="join-form" class="board">
+    <label>Room code <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <button id="join" class="main">Join room</button>
+  </form>
+  <p id="room-error" role="alert"></p>
+  <button id="rooms-back">Menu</button>
+</main>
+
+<main id="lobby" class="screen plain" hidden>
+  <p>Room code</p>
+  <h1 id="room-code"></h1>
+  <p id="lobby-goal"></p>
+  <button id="copy">Copy invite link</button>
+  <ul id="lobby-players" class="board" aria-label="Players"></ul>
+  <button id="begin" class="main" disabled>Waiting for players</button>
+  <button id="lobby-leave">Leave</button>
+</main>
+
+<main id="result" class="screen plain" hidden>
+  <h1 id="result-title" tabindex="-1"></h1>
+  <p id="result-note"></p>
+  <ol id="standings" class="board"></ol>
+  <button id="rematch" class="main">Play again</button>
+  <button id="result-leave">Leave</button>
+</main>
+
 <script src="js/mastermind.js"></script>
 <script src="js/game.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/room.js"></script>
+<script src="js/multiplayer.js"></script>
 </body>
 </html>
