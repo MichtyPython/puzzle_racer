@@ -12,7 +12,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 - A light green pin means right colour, right place. A dark yellow pin means right colour, wrong place.
 - Click a hole to select it, then click a colour, or drag a colour into a hole. Click a selected hole again to empty it. Pins in the holes can be dragged to another hole.
 - You have 5 lives. A wrong guess costs a life and is wiped off the board without any hint.
-- The clock starts at 2:00 and gets 10 seconds shorter with every solved puzzle, down to 0:40. When it runs out you lose a life, and the same puzzle continues with a full clock.
+- The clock starts at 2:00 and gets 10 seconds shorter with every solved puzzle, down to 0:40. When it runs out you lose a life and get a new puzzle.
 - When all lives are gone, the game is over. Your score is the number of puzzles you solved.
 
 Keyboard: `1` to `6` place a colour (in the order shown, left to right), `Backspace` removes one, `Enter` checks.
