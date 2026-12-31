@@ -9,6 +9,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 ## Single player
 
 - Each puzzle shows earlier guesses with their feedback. Together they leave exactly one possible code: 4 pegs, 6 colours, repeats allowed.
+- Puzzles are made on the spot, so there is no fixed list to run out of. Each has at least one guess with 3 or more small pins, and the first three of a game have one with all 4.
 - A light green pin means right colour, right place. A dark yellow pin means right colour, wrong place.
 - Click a hole to select it, then click a colour, or drag a colour into a hole. Click a selected hole again to empty it. Pins in the holes can be dragged to another hole.
 - You have 5 lives. A wrong guess costs a life and joins the board with its own green and yellow pins.

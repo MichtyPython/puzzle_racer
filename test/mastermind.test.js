@@ -15,9 +15,17 @@ test('feedback follows the Mastermind rules, also with repeated colours', () => 
   }
 });
 
+test('every puzzle has a guess with at least the asked number of feedback pins', () => {
+  const most = ({ clues }) => Math.max(...clues.map((clue) => clue.exact + clue.misplaced));
+  for (let i = 0; i < 1000; i++) {
+    assert.ok(most(createPuzzle()) >= 3);
+    assert.equal(most(createPuzzle(4)), 4);
+  }
+});
+
 test('every puzzle has exactly one solution, needs its last clue, and never shows the answer', () => {
   for (let i = 0; i < 1000; i++) {
-    const { secret, clues } = createPuzzle();
+    const { secret, clues } = createPuzzle(i % 2 ? 3 : 4);
     assert.deepEqual(solutions(clues), [secret]);
     assert.ok(solutions(clues.slice(0, -1)).length > 1);
     assert.ok(clues.every((clue) => clue.exact < 4));

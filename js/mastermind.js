@@ -36,7 +36,7 @@
   // Pick a secret, then keep guessing codes that still fit all earlier feedback,
   // until the secret is the only code left. The secret itself is never guessed.
   // Each guess rules out at least itself, so this always ends.
-  function createPuzzle(random = Math.random) {
+  function drawPuzzle(random) {
     const pick = (list) => list[Math.floor(random() * list.length)];
     const secret = pick(ALL_CODES);
     const clues = [];
@@ -48,6 +48,15 @@
       candidates = candidates.filter((code) => fits(code, clue));
     }
     return { secret, clues };
+  }
+
+  // Draw puzzles until one has a guess with at least minPins feedback pins
+  // (exact and misplaced together). More pins make a puzzle easier to start on.
+  function createPuzzle(minPins = 3, random = Math.random) {
+    for (;;) {
+      const puzzle = drawPuzzle(random);
+      if (puzzle.clues.some((clue) => clue.exact + clue.misplaced >= minPins)) return puzzle;
+    }
   }
 
   const api = { SLOTS, COLOURS, score, solutions, isSame, createPuzzle };

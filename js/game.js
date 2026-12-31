@@ -4,12 +4,13 @@
   const FIRST_LIMIT_MS = 120_000;
   const FASTER_MS = 10_000; // taken off the clock for every solved puzzle
   const SHORTEST_LIMIT_MS = 40_000;
+  const EASY_PUZZLES = 3; // the first puzzles of a game have a guess with all 4 feedback pins
   const NEXT_MS = 600; // how long a correct answer stays visible
   const REVEAL_MS = 3000; // how long the answer is shown when time runs out
   const NAMES = ['red', 'yellow', 'green', 'blue', 'white', 'purple'];
 
   const $ = (id) => document.getElementById(id);
-  let puzzle, answer, target, solved, lives, limit, deadline, ticker, nextTimer;
+  let puzzle, dealt, answer, target, solved, lives, limit, deadline, ticker, nextTimer;
   // target: the hole that gets the next colour, or -1 when all are full.
   let drag = null;
   let playing = false; // false in the menus and between two puzzles
@@ -105,7 +106,8 @@
   }
 
   function nextPuzzle() {
-    puzzle = createPuzzle();
+    dealt++;
+    puzzle = createPuzzle(dealt <= EASY_PUZZLES ? 4 : 3);
     drawClues();
     $('answer').classList.remove('right', 'wrong', 'shown');
     playing = true;
@@ -123,6 +125,7 @@
   function start() {
     stop();
     solved = 0;
+    dealt = 0;
     lives = LIVES;
     $('solved').textContent = solved;
     $('status').textContent = '';
