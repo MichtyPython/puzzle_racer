@@ -5,6 +5,7 @@
   const FASTER_MS = 10_000; // taken off the clock for every solved puzzle
   const SHORTEST_LIMIT_MS = 40_000;
   const NEXT_MS = 600; // how long a correct answer stays visible
+  const REVEAL_MS = 3000; // how long the answer is shown when time runs out
   const NAMES = ['red', 'yellow', 'green', 'blue', 'white', 'purple'];
 
   const $ = (id) => document.getElementById(id);
@@ -55,16 +56,17 @@
     element.classList.add(name);
   }
 
-  function say(text) {
+  function say(text, ms = 1800) {
     $('status').textContent = text;
+    $('status').style.animationDuration = `${ms}ms`;
     replay($('status'), 'say');
   }
 
-  function loseLife(why) {
+  function loseLife(why, ms) {
     lives--;
     drawLives();
     if (lives === 0) return gameOver();
-    say(`${why} ${lives} ${lives === 1 ? 'life' : 'lives'} left.`);
+    say(`${why} ${lives} ${lives === 1 ? 'life' : 'lives'} left.`, ms);
     replay($('answer'), 'wrong');
   }
 
@@ -85,17 +87,23 @@
     if (left === 0) timeout();
   }
 
-  // Out of time costs a life and brings a new puzzle.
+  // Out of time costs a life. The answer is shown in the holes, then a new puzzle comes.
   function timeout() {
-    loseLife('Out of time.');
-    if (lives > 0) nextPuzzle();
+    stop();
+    loseLife('Time’s up.', REVEAL_MS);
+    if (lives === 0) return;
+    answer = [...puzzle.secret];
+    target = -1;
+    drawAnswer();
+    $('answer').classList.add('shown');
+    nextTimer = setTimeout(nextPuzzle, REVEAL_MS);
   }
 
   function nextPuzzle() {
-    endDrag();
     puzzle = createPuzzle();
+    document.documentElement.style.setProperty('--rows', puzzle.clues.length + 1);
     $('clues').innerHTML = puzzle.clues.map((clue) => `<li class="row">${clueRow(clue)}</li>`).join('');
-    $('answer').classList.remove('right', 'wrong');
+    $('answer').classList.remove('right', 'wrong', 'shown');
     playing = true;
     clearAnswer();
     startClock();
@@ -193,7 +201,7 @@
   // The hole under the pointer, or the closest one within a peg's reach.
   function holeAt(x, y) {
     let best = -1;
-    let reach = 48;
+    let reach = $('answer').children[0].offsetWidth;
     [...$('answer').children].forEach((slot, i) => {
       const box = slot.getBoundingClientRect();
       const distance = Math.hypot(x - box.x - box.width / 2, y - box.y - box.height / 2);

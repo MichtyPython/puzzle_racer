@@ -6,8 +6,15 @@
   --hole: #160c0e;
   --cream: #fff3dc;
   --ink: #2a1a1c;
-  --peg: 44px;
+  /* Set by game.js: rows of holes on the board, guesses plus the answer. */
+  --rows: 6;
+  /* Height of everything on the game screen except those rows. */
+  --fixed: 21.4rem;
+  /* As large as the height allows. */
+  --peg: clamp(1.7rem, (100dvh - var(--fixed)) / var(--rows) - .5rem, 3.2rem);
 }
+/* All sizes are in rem, so this scales the whole game to the screen, up to 24px (150%). */
+html { font-size: clamp(13px, min(100vw / 24, 100dvh / 41), 24px); }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
@@ -15,63 +22,65 @@ body {
   margin: 0;
   background: linear-gradient(168deg, var(--ground) 0 62%, var(--deep) 62.1%) fixed;
   color: var(--cream);
-  font: 16px/1.5 Rubik, "Trebuchet MS", sans-serif;
+  font: 1rem/1.5 Rubik, "Trebuchet MS", sans-serif;
 }
 h1, p, ol { margin: 0; padding: 0; }
-h1 { font-size: clamp(40px, 11vw, 52px); font-weight: 900; line-height: 1.05; letter-spacing: -.02em; }
+h1 { font-size: 3rem; font-weight: 900; line-height: 1.05; letter-spacing: -.02em; }
 h1:focus { outline: 0; }
 
 .screen {
-  width: min(100%, 440px);
+  width: min(100%, 27.5rem);
   min-height: 100%;
   margin: auto;
-  padding: 16px;
+  padding: 1rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 14px;
+  gap: .875rem;
 }
-#menu, #over { gap: 24px; text-align: center; }
-nav { display: grid; gap: 12px; }
+#menu, #over { gap: 1.5rem; text-align: center; }
+#game { gap: .55rem; padding-block: .5rem; }
+#game #check { min-height: 3rem; }
+nav { display: grid; gap: .75rem; }
 
 button {
-  min-height: 48px;
-  padding: 8px 18px;
+  min-height: 3rem;
+  padding: .5rem 1.125rem;
   border: 0;
-  border-radius: 12px;
+  border-radius: .75rem;
   background: var(--board);
   color: var(--cream);
   font: inherit;
   font-weight: 500;
-  font-size: 17px;
+  font-size: 1.062rem;
   cursor: pointer;
   touch-action: manipulation;
 }
-button.main { background: var(--cream); color: var(--ink); font-weight: 700; font-size: 20px; min-height: 56px; box-shadow: 0 4px 0 #5e150d; }
+button.main { background: var(--cream); color: var(--ink); font-weight: 700; font-size: 1.25rem; min-height: 3.5rem; box-shadow: 0 .25rem 0 #5e150d; }
 button.main:active:enabled { transform: translateY(3px); box-shadow: 0 1px 0 #5e150d; }
 button:disabled { cursor: not-allowed; }
 #multi:disabled { background: #6f1d15; color: #f3cfc0; }
 #check:disabled { background: #e9b9a3; color: #5e2a20; }
-small { font-size: 14px; font-weight: 400; margin-left: 6px; }
+small { font-size: .875rem; font-weight: 400; margin-left: .375rem; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .board {
-  padding: 12px;
-  border-radius: 20px;
+  padding: .75rem;
+  border-radius: 1.25rem;
   background: var(--board);
-  box-shadow: inset 0 2px 0 #553a3c, 0 8px 0 #160c0e;
+  box-shadow: inset 0 2px 0 #553a3c, 0 .5rem 0 #160c0e;
 }
-.row { display: grid; grid-template-columns: repeat(4, var(--peg)) 86px; justify-content: space-evenly; align-items: center; padding: 4px 0; }
+.row { display: grid; grid-template-columns: repeat(4, var(--peg)) 5.4rem; justify-content: space-evenly; align-items: center; padding: .25rem 0; }
 #clues { list-style: none; }
 #clues .row + .row { border-top: 1px solid #463033; }
 #reveal { grid-template-columns: repeat(4, var(--peg)); }
-#answer { margin-top: 8px; padding: 10px 0; border-radius: 12px; background: #4a3033; }
+#answer { margin-top: .5rem; padding: .5rem 0; border-radius: .75rem; background: #4a3033; }
 
 .peg, .hole { display: grid; place-items: center; width: 100%; aspect-ratio: 1; min-height: 0; padding: 0; border-radius: 50%; }
-.hole { background: var(--hole); box-shadow: inset 0 3px 4px #000, 0 1px 0 #6b4a4d; }
+.hole { background: var(--hole); box-shadow: inset 0 3px .25rem #000, 0 1px 0 #6b4a4d; }
 .peg {
   background: radial-gradient(circle at 34% 28%, #ffffffb0 0 7%, #fff0 26%), var(--c);
-  box-shadow: inset -3px -5px 0 #0003, 0 3px 0 #0007;
+  box-shadow: inset -3px -.312rem 0 #0003, 0 3px 0 #0007;
 }
 .c0 { --c: #e8352e; }
 .c1 { --c: #ffca2b; }
@@ -80,53 +89,72 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .c4 { --c: #f7f3ea; }
 .c5 { --c: #a347cf; }
 
-.keys { display: flex; gap: 5px; padding: 6px 7px; border-radius: 12px; background: #4a3033; justify-self: end; }
-.key { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--hole); }
+.keys { display: flex; gap: .312rem; padding: .375rem .438rem; border-radius: .75rem; background: #4a3033; justify-self: end; }
+.key { flex: none; width: .875rem; height: .875rem; border-radius: 50%; background: var(--hole); }
 .key.exact { background: #86efac; }
 .key.misplaced { background: #c79200; }
 
 header { display: flex; justify-content: space-between; align-items: center; }
-header b { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
-.clock { min-width: 74px; text-align: right; }
-.meters { display: flex; align-items: center; gap: 14px; }
-#lives { display: flex; gap: 4px; }
-#lives svg { width: 22px; fill: var(--cream); }
+header b { font-size: 1.625rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.clock { min-width: 4.625rem; text-align: right; }
+.meters { display: flex; align-items: center; gap: .875rem; }
+#lives { display: flex; gap: .25rem; }
+#lives svg { width: 1.375rem; fill: var(--cream); }
 #lives .lost { fill: #6f1d15; }
-.track { flex: 1; height: 10px; border-radius: 5px; background: #6f1d15; overflow: hidden; }
+.track { flex: 1; height: .625rem; border-radius: .312rem; background: #6f1d15; overflow: hidden; }
 #bar { height: 100%; background: var(--cream); transform-origin: left; }
-.hurry .clock { color: var(--ink); background: #ffca2b; border-radius: 10px; padding: 0 10px; }
+.hurry .clock { color: var(--ink); background: #ffca2b; border-radius: .625rem; padding: 0 .625rem; }
 .hurry #bar { background: #ffca2b; }
 
-#palette { display: grid; grid-template-columns: repeat(6, minmax(0, 52px)); justify-content: space-between; padding: 8px 4px; }
-.legend { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 16px; font-size: 14px; }
-.legend { align-self: center; padding: 6px 14px; border-radius: 12px; background: var(--board); }
-.legend span { display: inline-flex; align-items: center; gap: 7px; }
+#palette { display: grid; grid-template-columns: repeat(6, minmax(0, 3.25rem)); justify-content: space-between; padding: 0 .25rem; margin: 1.5rem 0 .5rem; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 1rem; font-size: .875rem; }
+.legend { align-self: center; padding: .375rem .875rem; border-radius: .75rem; background: var(--board); }
+.legend span { display: inline-flex; align-items: center; gap: .438rem; }
 .foot { position: relative; }
-#status { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; background: var(--cream); color: var(--ink); font-weight: 700; opacity: 0; pointer-events: none; }
+#status { position: absolute; inset: 0; display: grid; place-items: center; border-radius: .75rem; background: var(--cream); color: var(--ink); font-weight: 700; opacity: 0; pointer-events: none; }
 #status.say { animation: say 1.8s; }
 @keyframes say { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 
 /* Drag and drop */
 #palette .peg, #answer .peg { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 #answer button { position: relative; }
-#answer button::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; } /* larger touch area */
+#answer button::after { content: ""; position: absolute; inset: -.375rem; border-radius: 50%; } /* larger touch area */
 #answer .target { outline: 3px solid var(--cream); outline-offset: 2px; }
-#answer .over { outline: 3px solid #86efac; outline-offset: 4px; }
-.ghost { position: fixed; z-index: 1; width: 52px; translate: -50% -50%; scale: 1.1; pointer-events: none; }
+#answer .over { outline: 3px solid #86efac; outline-offset: .25rem; }
+.ghost { position: fixed; z-index: 1; width: 3.25rem; translate: -50% -50%; scale: 1.1; pointer-events: none; }
 
 #answer.right { background: #86efac; }
+#answer.shown { background: #75565a; box-shadow: 0 0 0 3px var(--cream); }
 #answer.wrong { animation: shake .25s; }
-@keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+@keyframes shake { 25% { transform: translateX(-.438rem); } 75% { transform: translateX(.438rem); } }
 @media (prefers-reduced-motion: reduce) { #answer.wrong { animation: none; } }
 
-.poster { transform: rotate(-4deg); margin: 8px 12px; --peg: 46px; }
-.score b { display: block; font-size: 120px; font-weight: 900; line-height: 1; }
-.score { font-size: 20px; }
+.poster { transform: rotate(-4deg); margin: .5rem .75rem; --peg: 2.875rem; }
+.score b { display: block; font-size: 7.5rem; font-weight: 900; line-height: 1; }
+.score { font-size: 1.25rem; }
 
-/* Short screens: keep clues, answer and colours in view together. */
-@media (max-height: 760px) {
-  :root { --peg: 34px; }
-  #game { gap: 9px; padding-block: 8px; }
-  #game .row { padding-block: 2px; }
-  #palette { padding-block: 2px; }
+/* Wide screens: board on the left, the rest on the right, so everything can be larger. */
+@media (min-aspect-ratio: 1/1) {
+  :root { --fixed: 12.9rem; }
+  html { font-size: clamp(13px, min(100vw / 48, 100dvh / 30), 24px); }
+  .screen {
+    width: min(100%, 47rem);
+    display: grid;
+    grid-template-columns: minmax(0, 27.5rem) minmax(0, 15rem);
+    justify-content: center;
+    align-content: center;
+    align-items: center;
+    column-gap: 2.5rem;
+  }
+  #game { column-gap: 2.5rem; }
+  #game header, #game .meters { grid-column: 1 / -1; }
+  #game .board { grid-row: 3 / 6; }
+  #palette { grid-template-columns: repeat(3, 4rem); align-self: end; row-gap: 1rem; margin: 0 0 .5rem; }
+  .foot { align-self: start; }
+  #menu .board { grid-row: 1 / 4; }
+  #menu h1, #menu nav, #menu p { grid-column: 2; }
+  #over h1, #over .score { grid-column: 1; }
+  #over .board, #over nav { grid-column: 2; }
+  #over .board { grid-row: 1; }
+  #over { --peg: 2.6rem; }
 }
